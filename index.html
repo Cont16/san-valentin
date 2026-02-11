@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Josseline 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@400;700&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --pink:#ff6b9d; --pink-light:#ffb3d1; --pink-pale:#fff0f6;
+  --pink-deep:#e91e8c; --rose:#ff4081;
+  --text-dark:#3d1a2e; --text-mid:#8b4b6b;
+}
+body {
+  font-family:'Nunito',sans-serif;
+  background:linear-gradient(135deg,#fff0f6 0%,#fff9fc 50%,#ffe4f0 100%);
+  min-height:100vh; overflow-x:hidden;
+}
+
+/* HEARTS BG */
+.hearts-bg { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; overflow:hidden; }
+.heart-float { position:absolute; bottom:-50px; opacity:0; animation:floatUp linear infinite; }
+@keyframes floatUp {
+  0%   { transform:translateY(0) rotate(0deg); opacity:0.55; }
+  100% { transform:translateY(-110vh) rotate(360deg); opacity:0; }
+}
+
+/* SCREENS */
+.screen {
+  display:none; min-height:100vh; position:relative; z-index:1;
+  flex-direction:column; align-items:center; justify-content:center;
+  padding:1.5rem; text-align:center;
+}
+.screen.active { display:flex; }
+
+@keyframes slideIn  { from{transform:translateX(55px) scale(.96);opacity:0} to{transform:translateX(0) scale(1);opacity:1} }
+@keyframes slideOut { from{transform:translateX(0) scale(1);opacity:1} to{transform:translateX(-55px) scale(.96);opacity:0} }
+.do-slide-in  { animation:slideIn  .42s cubic-bezier(.34,1.4,.64,1) both; }
+.do-slide-out { animation:slideOut .28s ease both; }
+
+/* CARD */
+.card {
+  background:white; border-radius:2.5rem; padding:2.2rem 1.8rem;
+  max-width:370px; width:100%;
+  box-shadow:0 20px 60px rgba(255,107,157,.22),0 0 0 1px rgba(255,179,209,.3);
+  position:relative; overflow:visible;
+}
+.card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:5px; border-radius:2.5rem 2.5rem 0 0;
+  background:linear-gradient(90deg,var(--pink),var(--pink-deep),var(--rose),var(--pink));
+  background-size:200%; animation:gradMove 3s ease infinite;
+}
+@keyframes gradMove { 0%,100%{background-position:0%} 50%{background-position:100%} }
+
+/* TYPOGRAPHY */
+.name-title { font-family:'Dancing Script',cursive; font-size:2.6rem; color:var(--pink-deep); line-height:1.15; margin-bottom:.3rem; }
+.subtitle   { font-size:.85rem; color:var(--text-mid); margin-bottom:1.4rem; font-weight:300; letter-spacing:.05em; }
+.big-emoji  { font-size:3.2rem; margin-bottom:.8rem; display:block; animation:bounce 2s ease infinite; }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
+.phase2-icon     { font-size:3.5rem; margin-bottom:.8rem; display:block; }
+.phase2-question { font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--text-dark); font-style:italic; margin-bottom:1.4rem; line-height:1.45; }
+
+/* FUNNY MSG */
+.funny-msg {
+  background:linear-gradient(135deg,#fff0f6,#ffe4f0); border:1.5px solid var(--pink-light);
+  border-radius:1rem; padding:.75rem 1rem; margin-bottom:1.2rem;
+  font-size:.88rem; color:var(--text-mid); min-height:48px;
+  display:flex; align-items:center; justify-content:center; font-style:italic; transition:all .35s;
+}
+
+/* DOTS */
+.no-counter    { display:flex; gap:.5rem; justify-content:center; margin-bottom:1.2rem; }
+.no-dot        { width:9px; height:9px; border-radius:50%; background:var(--pink-light); transition:background .4s; }
+.no-dot.used   { background:var(--pink-deep); }
+.progress-dots { display:flex; gap:.4rem; justify-content:center; margin-bottom:1.2rem; }
+.pdot          { width:8px; height:8px; border-radius:50%; background:var(--pink-light); transition:all .3s; }
+.pdot.active   { background:var(--pink-deep); transform:scale(1.3); }
+
+/* YES BUTTON — crece sin límite via JS */
+.btn-yes {
+  background:linear-gradient(135deg,var(--pink),var(--pink-deep));
+  color:white; border:none; border-radius:2rem;
+  font-family:'Nunito',sans-serif; font-weight:700; cursor:pointer;
+  box-shadow:0 8px 25px rgba(255,64,129,.4);
+  /* transición suave al crecer */
+  transition: padding .5s cubic-bezier(.34,1.56,.64,1),
+              font-size .5s cubic-bezier(.34,1.56,.64,1),
+              transform .25s, box-shadow .25s;
+  /* tamaño inicial — se modifica con JS */
+  padding:.75rem 2rem; font-size:1rem;
+  display:block; margin:0 auto;
+  /* máximo ancho de pantalla */
+  max-width:calc(100vw - 3rem);
+  word-break:break-word;
+}
+.btn-yes:hover { transform:scale(1.05) translateY(-2px); box-shadow:0 12px 35px rgba(255,64,129,.5); }
+
+/* NO BUTTON */
+.btn-no {
+  background:transparent; color:var(--text-mid); border:1.5px solid var(--pink-light);
+  border-radius:2rem; padding:.65rem 1.8rem; font-family:'Nunito',sans-serif;
+  font-size:.9rem; cursor:pointer; margin-top:.8rem; transition:background .2s; display:block;
+}
+.btn-no:hover { background:#ffeef5; }
+.buttons-col { display:flex; flex-direction:column; align-items:center; gap:.2rem; }
+
+/* NEXT BUTTON */
+.btn-next {
+  background:linear-gradient(135deg,var(--pink),var(--pink-deep)); color:white;
+  border:none; border-radius:2rem; padding:.85rem 2.4rem;
+  font-family:'Nunito',sans-serif; font-size:1rem; font-weight:700; cursor:pointer;
+  box-shadow:0 8px 25px rgba(255,64,129,.4); margin-top:.8rem;
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s;
+}
+.btn-next:hover { transform:scale(1.05) translateY(-2px); box-shadow:0 12px 35px rgba(255,64,129,.5); }
+
+/* PASSCODE */
+.passcode-display { display:flex; gap:.8rem; justify-content:center; margin:1rem 0; }
+.passcode-dot { width:15px; height:15px; border-radius:50%; border:2px solid var(--pink); background:transparent; transition:background .2s; }
+.passcode-dot.filled { background:var(--pink-deep); border-color:var(--pink-deep); }
+.attempt-dots { display:flex; gap:.5rem; justify-content:center; margin-bottom:.6rem; }
+.att-dot { width:9px; height:9px; border-radius:50%; border:2px solid var(--pink); background:transparent; transition:background .3s; }
+.att-dot.used { background:var(--rose); border-color:var(--rose); }
+.numpad { display:grid; grid-template-columns:repeat(3,1fr); gap:.55rem; max-width:220px; margin:0 auto .8rem; }
+.num-btn {
+  background:var(--pink-pale); border:1.5px solid var(--pink-light); border-radius:1rem;
+  padding:.85rem; font-family:'Nunito',sans-serif; font-size:1.15rem;
+  font-weight:600; color:var(--text-dark); cursor:pointer; transition:all .15s;
+}
+.num-btn:hover  { background:var(--pink-light); transform:scale(1.05); }
+.num-btn:active { transform:scale(.93); }
+.num-btn.del  { font-size:.95rem; }
+.num-btn.zero { grid-column:2; }
+.error-msg { font-size:.82rem; min-height:1.2em; font-weight:600; margin-bottom:.4rem; }
+
+/* LOCKED */
+.locked-badge {
+  background:linear-gradient(135deg,var(--pink-deep),var(--rose)); color:white;
+  border-radius:2rem; padding:.55rem 1.4rem; font-size:.82rem; font-weight:700;
+  display:inline-flex; align-items:center; gap:.4rem; margin-bottom:1.2rem;
+  box-shadow:0 4px 15px rgba(233,30,140,.4); animation:pls 2s ease infinite;
+}
+@keyframes pls { 0%,100%{transform:scale(1)} 50%{transform:scale(1.03)} }
+
+/* CARTA */
+.carta {
+  background:linear-gradient(135deg,#fff9fc,#fff0f6); border:1px solid var(--pink-light);
+  border-radius:1.4rem; padding:1.4rem 1.2rem 1.2rem; text-align:left;
+  margin-bottom:1.2rem; position:relative;
+}
+.carta::before {
+  content:'"'; font-family:'Playfair Display',serif; font-size:5rem;
+  color:var(--pink-light); position:absolute; top:-.6rem; left:.7rem; line-height:1;
+}
+.carta p { font-family:'Playfair Display',serif; font-size:.93rem; color:var(--text-dark); line-height:1.85; font-style:italic; padding-left:.8rem; }
+.firma   { text-align:right; font-family:'Dancing Script',cursive; font-size:1.35rem; color:var(--pink-deep); margin-top:.7rem; }
+
+/* INVITACIÓN */
+.invitacion-card { background:linear-gradient(135deg,#fff0f6,#ffe4f0); border:2px solid var(--pink-light); border-radius:1.4rem; padding:1.2rem; margin-bottom:1.2rem; text-align:left; }
+.inv-row { display:flex; align-items:center; gap:.75rem; padding:.55rem 0; border-bottom:1px solid rgba(255,179,209,.4); font-size:.92rem; color:var(--text-dark); }
+.inv-row:last-child { border-bottom:none; }
+.inv-icon  { font-size:1.25rem; }
+.inv-label { font-weight:700; color:var(--pink-deep); font-size:.72rem; display:block; text-transform:uppercase; letter-spacing:.08em; }
+
+/* COUNTDOWN */
+.countdown-wrap { display:flex; gap:.6rem; justify-content:center; margin:1.2rem 0; }
+.countdown-box  { background:linear-gradient(135deg,var(--pink),var(--pink-deep)); color:white; border-radius:1rem; padding:.7rem .5rem; min-width:56px; text-align:center; box-shadow:0 4px 15px rgba(255,64,129,.3); }
+.countdown-num  { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700; line-height:1; display:block; }
+.countdown-label{ font-size:.55rem; text-transform:uppercase; letter-spacing:.1em; opacity:.85; margin-top:.2rem; }
+
+/* DIVIDER */
+.divider { display:flex; align-items:center; gap:.5rem; margin:.8rem 0; color:var(--pink-light); font-size:.78rem; }
+.divider::before,.divider::after { content:''; flex:1; height:1px; background:var(--pink-light); }
+
+/* CONFETTI */
+.confetti-piece { position:fixed; top:-20px; pointer-events:none; z-index:999; animation:cfall linear forwards; }
+@keyframes cfall { 0%{transform:translateY(0) rotate(0deg) scale(1);opacity:1} 80%{opacity:1} 100%{transform:translateY(110vh) rotate(720deg) scale(.4);opacity:0} }
+
+/* SHAKE */
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+.shake { animation:shake .4s ease; }
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsBg"></div>
+
+<!-- SCREEN 0: INTRO -->
+<div class="screen active" id="screen0">
+  <div class="card">
+    <span class="big-emoji">💌</span>
+    <div class="name-title">Hey Josseline</div>
+    <div class="subtitle">tienes un mensaje especial...</div>
+    <p style="font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--text-dark);font-style:italic;line-height:1.5;margin-bottom:1.5rem;">
+      Alguien que te quiere mucho<br>tiene algo importante que decirte 🥺
+    </p>
+    <button class="btn-next" onclick="goNext('screen1')">Ver mensaje →</button>
+  </div>
+</div>
+
+<!-- SCREEN 1 -->
+<div class="screen" id="screen1">
+  <div class="card">
+    <div class="progress-dots">
+      <div class="pdot active"></div><div class="pdot"></div><div class="pdot"></div>
+    </div>
+    <span class="big-emoji">🙈</span>
+    <div class="name-title" style="font-size:2rem">¿Quieres ignorar<br>este mensaje?</div>
+    <div class="funny-msg" id="msg1">Piénsalo bien antes de responder... 👀</div>
+    <div class="no-counter"><div class="no-dot" id="nd1"></div></div>
+    <div class="buttons-col">
+      <button class="btn-yes" id="yesBtn1" onclick="wrongYes(1)">Sí, ignorarlo 😏</button>
+      <button class="btn-no"              onclick="correctNo('screen2')">No, quiero verlo 💕</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 2 -->
+<div class="screen" id="screen2">
+  <div class="card">
+    <div class="progress-dots">
+      <div class="pdot"></div><div class="pdot active"></div><div class="pdot"></div>
+    </div>
+    <span class="big-emoji">🥺</span>
+    <div class="name-title" style="font-size:2rem">¿Quieres que<br>te deje en paz?</div>
+    <div class="funny-msg" id="msg2">Solo di la verdad... 😌</div>
+    <div class="no-counter">
+      <div class="no-dot used"></div><div class="no-dot" id="nd2"></div>
+    </div>
+    <div class="buttons-col">
+      <button class="btn-yes" id="yesBtn2" onclick="wrongYes(2)">Sí, déjame 😤</button>
+      <button class="btn-no"              onclick="correctNo('screen3')">No, sigue hablando 💬</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 3 -->
+<div class="screen" id="screen3">
+  <div class="card">
+    <div class="progress-dots">
+      <div class="pdot"></div><div class="pdot"></div><div class="pdot active"></div>
+    </div>
+    <span class="big-emoji">🎁</span>
+    <div class="name-title" style="font-size:1.85rem">¿Prefieres no saber<br>lo que te tengo<br>preparado?</div>
+    <div class="funny-msg" id="msg3">Última oportunidad... ¿segura? 😏</div>
+    <div class="no-counter">
+      <div class="no-dot used"></div><div class="no-dot used"></div><div class="no-dot" id="nd3"></div>
+    </div>
+    <div class="buttons-col">
+      <button class="btn-yes" id="yesBtn3" onclick="wrongYes(3)">Sí, no quiero saber 🙅‍♀️</button>
+      <button class="btn-no"              onclick="correctNo('screenPasscode')">No, ¡quiero saber! 🤩</button>
+    </div>
+  </div>
+</div>
+
+<!-- PASSCODE -->
+<div class="screen" id="screenPasscode">
+  <div class="card">
+    <span class="big-emoji" style="animation:none">🔐</span>
+    <div class="name-title" style="font-size:1.75rem">¡Bloqueaste el NO!</div>
+    <div class="subtitle">Ingresa el código para confirmar</div>
+    <div class="attempt-dots">
+      <div class="att-dot" id="att0"></div>
+      <div class="att-dot" id="att1"></div>
+    </div>
+    <div class="passcode-display">
+      <div class="passcode-dot" id="pd0"></div>
+      <div class="passcode-dot" id="pd1"></div>
+      <div class="passcode-dot" id="pd2"></div>
+      <div class="passcode-dot" id="pd3"></div>
+    </div>
+    <p class="error-msg" id="passError"></p>
+    <div class="numpad">
+      <button class="num-btn" onclick="numPress('1')">1</button>
+      <button class="num-btn" onclick="numPress('2')">2</button>
+      <button class="num-btn" onclick="numPress('3')">3</button>
+      <button class="num-btn" onclick="numPress('4')">4</button>
+      <button class="num-btn" onclick="numPress('5')">5</button>
+      <button class="num-btn" onclick="numPress('6')">6</button>
+      <button class="num-btn" onclick="numPress('7')">7</button>
+      <button class="num-btn" onclick="numPress('8')">8</button>
+      <button class="num-btn" onclick="numPress('9')">9</button>
+      <button class="num-btn zero" onclick="numPress('0')">0</button>
+      <button class="num-btn del"  onclick="numDel()">⌫</button>
+    </div>
+    <p style="font-size:.75rem;color:var(--pink-light);margin-top:.3rem;">🔒 El NO está bloqueado. Solo puedes decir que sí 💕</p>
+  </div>
+</div>
+
+<!-- LOCKED -->
+<div class="screen" id="screenLocked">
+  <div class="card">
+    <span class="big-emoji">🔒</span>
+    <div class="locked-badge">✓ ¡El NO quedó bloqueado para siempre!</div>
+    <div class="name-title" style="font-size:1.5rem">Ahora todas tus<br>respuestas son SÍ 💕</div>
+    <p style="font-size:.9rem;color:var(--text-mid);margin:.8rem 0;">Bien... sabía que lo lograrías 😏</p>
+    <button class="btn-next" onclick="goNext('screenP2_1')">¿Qué sigue? →</button>
+  </div>
+</div>
+
+<!-- P2-1 -->
+<div class="screen" id="screenP2_1">
+  <div class="card">
+    <span class="phase2-icon">💭</span>
+    <div class="phase2-question">¿Quieres saber<br>lo que siento<br>por ti?</div>
+    <button class="btn-yes" id="bigYes1" onclick="launchConfetti();setTimeout(()=>goNext('screenP2_2'),700)">Sí 💕</button>
+  </div>
+</div>
+
+<!-- P2-2: CARTA -->
+<div class="screen" id="screenP2_2">
+  <div class="card">
+    <div class="name-title" style="font-size:1.4rem;margin-bottom:1rem;">Para ti, Josseline 💌</div>
+    <div class="carta">
+      <p>
+        Eres lo más importante en mi vida. Cada vez que te veo, el mundo se detiene
+        y solo existes tú. Eres tan hermosa, tan bonita, que me cuesta creer que seas real.<br><br>
+        Te deseo tanto... no puedo imaginarme un solo día sin ti.
+        No quiero que te vayas nunca, porque me has llenado de algo que nunca antes había sentido.<br><br>
+        Simplemente... te amo, Josseline. Eres todo lo que quiero.
+      </p>
+      <div class="firma">— Martin 🌹</div>
+    </div>
+    <button class="btn-next" onclick="goNext('screenP2_3')">Continuar →</button>
+  </div>
+</div>
+
+<!-- P2-3 -->
+<div class="screen" id="screenP2_3">
+  <div class="card">
+    <span class="phase2-icon">🎁</span>
+    <div class="phase2-question">¿Quieres saber<br>lo que te tengo<br>preparado? 🥺</div>
+    <button class="btn-yes" id="bigYes2" onclick="launchConfetti();setTimeout(()=>goNext('screenP2_4'),700)">¡Sí, quiero saber! 🤩</button>
+  </div>
+</div>
+
+<!-- P2-4: INVITACIÓN -->
+<div class="screen" id="screenP2_4">
+  <div class="card">
+    <span class="phase2-icon">📍</span>
+    <div class="name-title" style="font-size:1.4rem;margin-bottom:.9rem;">Tu invitación especial ✨</div>
+    <div class="invitacion-card">
+      <div class="inv-row">
+        <span class="inv-icon">📅</span>
+        <div><span class="inv-label">Cuándo</span>Viernes de San Valentín</div>
+      </div>
+      <div class="inv-row">
+        <span class="inv-icon">⏰</span>
+        <div><span class="inv-label">Hora</span>8:00 AM — 1:00 PM</div>
+      </div>
+      <div class="inv-row">
+        <span class="inv-icon">📍</span>
+        <div><span class="inv-label">Lugar</span>Mi trabajo 💼</div>
+      </div>
+      <div class="inv-row">
+        <span class="inv-icon">🎁</span>
+        <div><span class="inv-label">¿Qué habrá?</span>Una sorpresa especial para ti ✨</div>
+      </div>
+    </div>
+    <button class="btn-next" onclick="goNext('screenP2_5')">Ver cuenta regresiva ⏳</button>
+  </div>
+</div>
+
+<!-- P2-5: COUNTDOWN -->
+<div class="screen" id="screenP2_5">
+  <div class="card">
+    <span class="phase2-icon">⏳</span>
+    <div class="name-title" style="font-size:1.55rem;margin-bottom:.3rem;">Faltan...</div>
+    <div class="subtitle">para el gran día 💕</div>
+    <div class="countdown-wrap">
+      <div class="countdown-box"><span class="countdown-num" id="cdDays">--</span><div class="countdown-label">Días</div></div>
+      <div class="countdown-box"><span class="countdown-num" id="cdHours">--</span><div class="countdown-label">Horas</div></div>
+      <div class="countdown-box"><span class="countdown-num" id="cdMins">--</span><div class="countdown-label">Min</div></div>
+      <div class="countdown-box"><span class="countdown-num" id="cdSecs">--</span><div class="countdown-label">Seg</div></div>
+    </div>
+    <div class="divider">💕 te estoy esperando 💕</div>
+    <button class="btn-next" onclick="goNext('screenFinal')">¡Ya casi! →</button>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="screen" id="screenFinal">
+  <div class="card">
+    <span class="big-emoji" style="font-size:4rem">💞</span>
+    <div class="name-title" style="font-size:2.1rem">¡Te espero, Josseline!</div>
+    <p style="font-size:.95rem;color:var(--text-dark);margin:.9rem 0;line-height:1.6;">
+      Este viernes va a ser un día muy especial...<br>preparado solo para ti 🌹
+    </p>
+    <div class="divider">con todo mi amor</div>
+    <div style="font-family:'Dancing Script',cursive;font-size:2rem;color:var(--pink-deep);margin:.4rem 0;">Martin 💕</div>
+    <button class="btn-next" onclick="launchConfetti()" style="font-size:.88rem;padding:.65rem 1.4rem;margin-top:.8rem;">🎉 ¡Celebrar!</button>
+  </div>
+</div>
+
+<script>
+/* ---- FLOATING HEARTS ---- */
+(function(){
+  const c = document.getElementById('heartsBg');
+  const h = ['💕','💗','💖','💝','🌸','✨','💓','🌷'];
+  setInterval(()=>{
+    const el = document.createElement('div');
+    el.className = 'heart-float';
+    el.textContent = h[Math.floor(Math.random()*h.length)];
+    el.style.left = Math.random()*100+'vw';
+    el.style.fontSize = (.7+Math.random()*1.1)+'rem';
+    el.style.animationDuration = (7+Math.random()*7)+'s';
+    c.appendChild(el);
+    setTimeout(()=>el.remove(), 16000);
+  }, 900);
+})();
+
+/* ---- TAMAÑO GLOBAL DEL BOTÓN SÍ (sin límite) ---- */
+// Empieza en nivel 0, crece con cada intento incorrecto
+let yesLevel = 0;
+
+// Fórmula: padding y fontSize crecen proporcionalmente con yesLevel
+// padding = base + incremento * nivel
+// font-size = base + incremento * nivel
+function getYesStyle(level) {
+  const basePadV  = 0.75;  // rem vertical base
+  const basePadH  = 2.0;   // rem horizontal base
+  const baseFont  = 1.0;   // rem font base
+  const growPadV  = 0.18;  // cuánto crece padding vertical por nivel
+  const growPadH  = 0.45;  // cuánto crece padding horizontal por nivel
+  const growFont  = 0.18;  // cuánto crece font por nivel
+
+  const pV   = (basePadV + growPadV * level).toFixed(2);
+  const pH   = (basePadH + growPadH * level).toFixed(2);
+  const font = (baseFont + growFont * level).toFixed(2);
+
+  return { padding: `${pV}rem ${pH}rem`, fontSize: `${font}rem` };
+}
+
+function applyYesSizeToAll() {
+  const style = getYesStyle(yesLevel);
+  document.querySelectorAll('.btn-yes').forEach(btn => {
+    btn.style.padding   = style.padding;
+    btn.style.fontSize  = style.fontSize;
+  });
+}
+
+/* ---- TRANSICIONES ---- */
+function goNext(targetId) {
+  const cur = document.querySelector('.screen.active');
+  if (!cur) { revealScreen(targetId); return; }
+  cur.classList.add('do-slide-out');
+  setTimeout(()=>{
+    cur.classList.remove('active','do-slide-out');
+    cur.style.display = 'none';
+    revealScreen(targetId);
+  }, 280);
+}
+
+function revealScreen(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.display = 'flex';
+  el.classList.add('active','do-slide-in');
+  setTimeout(()=> el.classList.remove('do-slide-in'), 460);
+
+  // Siempre aplicar el tamaño global al entrar a una pantalla
+  applyYesSizeToAll();
+
+  if (id === 'screenP2_5') startCountdown();
+  if (id === 'screenFinal') setTimeout(launchConfetti, 200);
+}
+
+/* ---- FASE 1 ---- */
+let yesAttempts = {1:0, 2:0, 3:0};
+const wrongMsgs = {
+  1:["¡Eso no se vale! 🙅 Inténtalo de nuevo...",
+     "¿En serio? 🙄 ¡Yo sé que no es verdad!",
+     "¡Mentirosa! 😏 Sabes que quieres verlo...",
+     "Sigue intentando... 😂 no te va a funcionar",
+     "¡Para ya! 😤 El NO no existe aquí",
+     "¿De verdad? 🤨 Inténtalo de nuevo...",
+     "¡No te rindas! 😏 ...espera, sí ríndete"],
+  2:["¡Yo sé que no me quieres dejar! 🥺",
+     "¡Eso no te lo creo! 😂",
+     "Venga, di la verdad de una vez 😌",
+     "¡Mentirosa! 😏 Di que no...",
+     "¿En serio? 🙄 Intenta de nuevo",
+     "¡Sigue! 😂 El NO no existe aquí",
+     "¡Última oportunidad! 🥺"],
+  3:["¡Claro que quieres saber! 😏",
+     "¡Última oportunidad! 🥺",
+     "¡Ya sé que quieres! Solo di que no 😂",
+     "¿En serio no quieres? 🤨 Venga...",
+     "¡El SÍ ya está gigante! 😂 ¡Presionalo!",
+     "¡No puedes ignorar ese botón! 😏",
+     "¡Dale ya! 🎉 ¡Presiona el NO!"]
+};
+
+function wrongYes(scr) {
+  yesAttempts[scr]++;
+
+  // Mensaje gracioso (ciclando si se acaban)
+  const msgs = wrongMsgs[scr];
+  const idx  = (yesAttempts[scr]-1) % msgs.length;
+  document.getElementById('msg'+scr).textContent = msgs[idx];
+
+  // Crecer sin límite
+  yesLevel++;
+  applyYesSizeToAll();
+
+  // Shake
+  const card = document.getElementById('yesBtn'+scr).closest('.card');
+  card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+  setTimeout(()=>card.classList.remove('shake'), 450);
+}
+
+function correctNo(nextScreen) {
+  launchMini();
+  setTimeout(()=> goNext(nextScreen), 380);
+}
+
+/* ---- PASSCODE ---- */
+const CORRECT    = '2565';
+let entered      = '';
+let passAttempts = 0;
+let passBlocked  = false;
+
+function updatePassDots() {
+  for (let i=0;i<4;i++)
+    document.getElementById('pd'+i).classList.toggle('filled', i<entered.length);
+}
+
+function numPress(n) {
+  if (passBlocked || entered.length>=4) return;
+  entered += n;
+  updatePassDots();
+  document.getElementById('passError').textContent = '';
+  if (entered.length===4) setTimeout(checkCode, 320);
+}
+
+function numDel() {
+  if (passBlocked) return;
+  entered = entered.slice(0,-1);
+  updatePassDots();
+}
+
+function checkCode() {
+  if (entered === CORRECT) {
+    launchConfetti();
+    setTimeout(()=> goNext('screenLocked'), 650);
+    return;
+  }
+  passAttempts++;
+  const dot = document.getElementById('att'+(passAttempts-1));
+  if (dot) dot.classList.add('used');
+
+  const card = document.querySelector('#screenPasscode .card');
+  card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+  setTimeout(()=>card.classList.remove('shake'), 450);
+
+  if (passAttempts >= 2) {
+    passBlocked = true;
+    const err = document.getElementById('passError');
+    err.style.color   = 'var(--pink-deep)';
+    err.textContent   = '🔒 ¡Bloqueaste el NO para siempre! Pasando...';
+    setTimeout(()=>{ launchConfetti(); setTimeout(()=> goNext('screenLocked'), 700); }, 1400);
+  } else {
+    const err = document.getElementById('passError');
+    err.style.color = 'var(--rose)';
+    err.textContent = '❌ Código incorrecto, te queda 1 intento...';
+    entered = '';
+    updatePassDots();
+  }
+}
+
+/* ---- COUNTDOWN ---- */
+function startCountdown() {
+  const target = new Date('2026-02-13T08:00:00');
+  function upd() {
+    const diff = target - new Date();
+    if (diff<=0) {
+      ['cdDays','cdHours','cdMins','cdSecs'].forEach(id=>document.getElementById(id).textContent='00');
+      return;
+    }
+    const d=Math.floor(diff/86400000);
+    const h=Math.floor((diff%86400000)/3600000);
+    const m=Math.floor((diff%3600000)/60000);
+    const s=Math.floor((diff%60000)/1000);
+    document.getElementById('cdDays').textContent  = String(d).padStart(2,'0');
+    document.getElementById('cdHours').textContent = String(h).padStart(2,'0');
+    document.getElementById('cdMins').textContent  = String(m).padStart(2,'0');
+    document.getElementById('cdSecs').textContent  = String(s).padStart(2,'0');
+  }
+  upd(); setInterval(upd,1000);
+}
+
+/* ---- CONFETTI ---- */
+function launchConfetti() {
+  const cols=['#ff6b9d','#ff4081','#e91e8c','#ffb3d1','#ff80ab','#f8bbd0','#fff'];
+  for (let i=0;i<90;i++) {
+    setTimeout(()=>{
+      const p=document.createElement('div');
+      p.className='confetti-piece';
+      p.style.left=Math.random()*100+'vw';
+      p.style.background=cols[Math.floor(Math.random()*cols.length)];
+      p.style.width=(5+Math.random()*9)+'px';
+      p.style.height=(5+Math.random()*9)+'px';
+      p.style.borderRadius=Math.random()>.5?'50%':'3px';
+      p.style.animationDuration=(2+Math.random()*2.5)+'s';
+      p.style.animationDelay=Math.random()*.4+'s';
+      document.body.appendChild(p);
+      setTimeout(()=>p.remove(),5000);
+    },i*18);
+  }
+}
+
+function launchMini() {
+  const cols=['#ff6b9d','#ff4081','#ffb3d1'];
+  for (let i=0;i<25;i++) {
+    setTimeout(()=>{
+      const p=document.createElement('div');
+      p.className='confetti-piece';
+      p.style.left=(15+Math.random()*70)+'vw';
+      p.style.background=cols[Math.floor(Math.random()*cols.length)];
+      p.style.width='7px'; p.style.height='7px'; p.style.borderRadius='50%';
+      p.style.animationDuration=(1.2+Math.random()*1.2)+'s';
+      document.body.appendChild(p);
+      setTimeout(()=>p.remove(),3000);
+    },i*28);
+  }
+}
+</script>
+</body>
+</html>
